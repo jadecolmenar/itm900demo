@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="stylesheet" href="indexStyles.css">
+    <title>Security Log Monitor - Login</title>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <div class="icon-circle">🛡️</div>
+            <h1>Security Log Monitor</h1>
+            <p class="subtitle">Sign in to access the log monitoring dashboard</p>
+        </div>
+
+        <form class="form" onsubmit="handleLogin(event)">
+            <div class="input-group">
+                <label for="email">Email</label>
+                <input 
+                    id="email" 
+                    type="email" 
+                    placeholder="analyst@company.com"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input 
+                    id="password" 
+                    type="password" 
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit">Sign In</button>
+        </form>
+
+        <div class="demo-notice">
+            <div>
+                <p class="demo-title">Demo Access</p>
+                <p class="demo-text">Use any email and password to login</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email && password) {
+                localStorage.setItem('isAuthenticated', 'true');
+                localStorage.setItem('userEmail', email);
+                window.location.href = 'dashboard.html';
+            }
+        }
+    </script>
+</body>
+</html>

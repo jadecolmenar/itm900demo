@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <title>Security Log Monitoring Dashboard</title>
+
+  <!-- Excel/CSV Reader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="dashboard-container">
+
+  <!-- FILE UPLOAD -->
+  <div style="margin-bottom: 20px;">
+    <input type="file" id="file-upload" accept=".csv, .xlsx" onchange="handleFileUpload(event)">
+  </div>
+
+  <!-- ALERT PANEL -->
+  <div id="alerts-panel" class="alert-card">
+    <div class="alert-header">
+      <span>⚠️ Security Alerts</span>
+      <span id="alert-count-badge"></span>
+    </div>
+    <div id="alerts-list"></div>
+  </div>
+
+  <!-- LOG TABLE -->
+  <div class="log-section">
+    <h2>Log Entries</h2>
+
+    <table id="log-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Timestamp</th>
+          <th>Source</th>
+          <th>Severity</th>
+          <th>Event</th>
+          <th>User</th>
+          <th>IP Address</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody id="log-tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+/* GLOBAL STATE */
+let mockLogs = [];
+let unusualLogs = [];
+
+/* FILE UPLOAD */
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    const data = new Uint8Array(e.target.result);
+    const workbook = XLSX.read(data, { type: 'array' });
+
+    const sheetName = workbook.SheetNames[0];
+    const worksheet = workbook.Sheets[sheetName];
+
+    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+    processSpreadsheetData(jsonData);
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+
+/* PROCESS DATA */
+function processSpreadsheetData(data) {
+  mockLogs = data.map((row, index) => ({
+    id: row.ID || `LOG-${index + 1}`,
+    timestamp: new Date(row.Timestamp),
+    source: row.Source || "Unknown",
+    severity: row.Severity || "Info",
+    event: row.Event || "N/A",
+    user: row.User || "Unknown",
+    ipAddress: row["IP Address"] || "0.0.0.0",
+    description: row.Description || "",
+    isUnusual: row.Severity === "Critical" || row.Severity === "High"
+  }));
+
+  unusualLogs = mockLogs.filter(log => log.isUnusual);
+
+  renderAlerts();
+  renderTable();
+}
+
+/* ALERTS */
+function renderAlerts() {
+  const alertsList = document.getElementById('alerts-list');
+  const badge = document.getElementById('alert-count-badge');
+
+  badge.textContent = `${unusualLogs.length} alerts`;
+
+  if (unusualLogs.length === 0) {
+    alertsList.innerHTML = "<p>No alerts</p>";
+    return;
+  }
+
+  alertsList.innerHTML = unusualLogs.map(log => `
+    <div style="border:1px solid #ccc; padding:10px; margin:5px;">
+      <strong>${log.severity}</strong> - ${log.event}<br>
+      ${log.description}
+    </div>
+  `).join('');
+}
+
+/* TABLE */
+function renderTable() {
+  const tbody = document.getElementById('log-tbody');
+
+  if (mockLogs.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8">No data uploaded</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = mockLogs.map(log => `
+    <tr>
+      <td>${log.id}</td>
+      <td>${formatTimestamp(log.timestamp)}</td>
+      <td>${log.source}</td>
+      <td>${log.severity}</td>
+      <td>${log.event}</td>
+      <td>${log.user}</td>
+      <td>${log.ipAddress}</td>
+      <td>${log.description}</td>
+    </tr>
+  `).join('');
+}
+
+/* UTIL */
+function formatTimestamp(date) {
+  return date.toLocaleString();
+}
+</script>
+
+</body>
+</html>

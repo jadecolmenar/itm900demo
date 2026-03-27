@@ -1,0 +1,536 @@
+* {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f8fafc;
+    }
+
+    /* Dashboard Container - creates vertical stacking with gaps */
+    .dashboard-container {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px; /* This spaces alerts above log entries */
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Alert Card Styles */
+    .alert-card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .alert-card.no-alerts {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .alert-card.has-alerts {
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+    }
+
+    .alert-header {
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .alert-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .alert-card.no-alerts .alert-title {
+      color: #166534;
+    }
+
+    .alert-card.has-alerts .alert-title {
+      color: #78350f;
+    }
+
+    .alert-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .alert-card.no-alerts .alert-icon {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .alert-card.has-alerts .alert-icon {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .alert-count-badge {
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-left: 8px;
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #fde68a;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 4px;
+      transition: background 0.2s;
+      color: #64748b;
+      font-size: 18px;
+    }
+
+    .toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .alert-content {
+      padding: 0 24px 24px;
+      display: none;
+    }
+
+    .alert-content.expanded {
+      display: block;
+    }
+
+    .alert-card.no-alerts .alert-message {
+      color: #166534;
+      font-size: 14px;
+    }
+
+    .alert-card.has-alerts .alert-description {
+      color: #92400e;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .alerts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .alert-item {
+      background: white;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 16px;
+      transition: all 0.2s;
+    }
+
+    .alert-item:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .alert-item-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .alert-item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .alert-item-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .severity-badge {
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid;
+    }
+
+    .severity-critical {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .severity-high {
+      background: #ffedd5;
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+
+    .severity-medium {
+      background: #fef3c7;
+      color: #854d0e;
+      border-color: #fde047;
+    }
+
+    .severity-low {
+      background: #dbeafe;
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+
+    .severity-info {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .log-id {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .alert-event-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .alert-event-description {
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .details-btn {
+      padding: 8px 16px;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .details-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .alert-item-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .view-all-container {
+      margin-top: 12px;
+    }
+
+    .view-all-btn {
+      width: 100%;
+      padding: 10px 16px;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .view-all-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    /* Log Section Styles */
+    .log-section {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    .log-header {
+      padding: 24px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .log-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .log-title h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .log-count {
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .export-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: 1px solid #e2e8f0;
+      background: white;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #f8fafc;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    td {
+      padding: 16px;
+      font-size: 14px;
+      color: #334155;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    tbody tr {
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.unusual {
+      background: #fffbeb;
+    }
+
+    tbody tr.unusual:hover {
+      background: #fef3c7;
+    }
+
+    .timestamp {
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .pagination-info {
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .pagination-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+      padding: 24px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #64748b;
+      padding: 4px;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      color: #0f172a;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .detail-row {
+      display: flex;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      font-weight: 600;
+      color: #475569;
+      width: 140px;
+      flex-shrink: 0;
+    }
+
+    .detail-value {
+      color: #0f172a;
+      flex: 1;
+    }
+
+    .detail-value.monospace {
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .alert-item-header {
+        flex-direction: column;
+      }
+
+      .alert-item-footer {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .log-header-top {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .export-buttons {
+        width: 100%;
+      }
+
+      .btn {
+        flex: 1;
+      }
+    }
